@@ -35,11 +35,11 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1. For module 1, we basically have the chat interface through which user sends a prompt, which calls call_gemini(), which calls gemini API and gives appropriate response/error and upon API unavailability or error, we use exponential backoff and try retrying 3 times after which we simply print a polite message(through handler) to try in a moment/ unavailable. This is my general understanding of the architecture regarding module 1 implementation.
 2.
 3.
-4.
-5.
+4. The function retries for up to 3 times with exponential backoff (1s, 2s, 4s, etc). After 3 times of failing it will give back "Service temporarily unavailable" which in turn will direct handler to print a polite not available/retry/wait a moment message. I tested this by switching off the Wifi and sending a message, which printed "I apologize, but I'm having trouble connecting right now. Please try again in a moment."
+5. The gemini-3.5-flash-lite model recieves the messsage we typed along with a system instruction. That is the basic thing the model needs. No env keys should be accessed/sent to the model and the identity of the user should also not go to the model. Only the prompt typed along with a system instruction (as defined in code)
 6.
-7.
-8.
+7. Upon asking "What is FinnacleDesk?", the answer cost 81 tokens (1 AI call) and took 2.2 seconds in all. Upon visiting "https://smith.langchain.com/" and verifying the query's statistics, the exact latency for the question was listed as 2.16 seconds, which the application had rounded and displayed in the frontend as 2.2 seconds
+8. I built the call_gemini() function in gemini_client.py with the help of Kiro (its function is to send user's questions to google's gemini API and return answers with token count and timing). This was done using G.U.I.D.E harness where a flow of work was followed with review at each step. requirements -> execution-plan -> code-generation -> testing. The final commit was tagged as module-1. Kiro suggested "Only exceptions that suggest a temporary issue (overload, network) should retry. Programming errors should fail immediately." while question-answering, We did not go through with that and instead told it to "Any error from the call. Make at most 3 attempts in all, waiting 1 second and then 2 seconds between them." I did this for simplicity of code and as all errors have to be handled by that API anyway.
